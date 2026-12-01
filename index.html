@@ -4,494 +4,416 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shadow Warrior - 1v1 Battle</title>
-
+<title>Shadow Warriors - 1v1</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #070d1b;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif;text-align:center;
 }
-
-nav {
-  background: #102c66;
-  padding: 18px;
-  font-size: 20px;
-  font-weight: bold;
+h1{color:#62caff;letter-spacing:3px;margin:18px 0 5px}
+.subtitle{color:#8fa6c4;margin-bottom:18px}
+.game{
+ width:min(1000px,96vw);margin:auto;
+ background:#101b30;border:2px solid #263d5d;
+ border-radius:14px;padding:12px;
+ box-shadow:0 0 30px #071b35;
 }
-
-h1 {
-  color: #55dfff;
-  text-shadow: 0 0 15px #008cff;
+.hud{display:flex;justify-content:space-between;gap:15px;margin:5px 5px 12px}
+.player{width:45%;text-align:left}
+.player:last-child{text-align:right}
+.name{font-weight:bold;margin-bottom:7px}
+.bar{height:17px;background:#28364c;border-radius:10px;overflow:hidden}
+.health{height:100%;width:100%;transition:width .2s}
+#hp1{background:linear-gradient(90deg,#00aaff,#66eaff)}
+#hp2{background:linear-gradient(90deg,#ff4b4b,#ff9b45)}
+canvas{
+ width:100%;display:block;background:#111e35;
+ border:1px solid #334e70;border-radius:8px;
 }
-
-.game {
-  max-width: 1050px;
-  margin: 20px auto;
-  padding: 12px;
+.info{color:#a9bad0;font-size:13px;margin:12px 0}
+button{
+ background:#087ac2;color:white;border:0;border-radius:8px;
+ padding:12px 25px;font-size:16px;font-weight:bold;
+ cursor:pointer;margin:8px;
 }
-
-.hud {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin: 15px 0;
+button:hover{background:#159be9}
+.controls{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+ text-align:left;margin-top:12px;
 }
-
-.player {
-  width: 48%;
-  font-weight: bold;
-}
-
-.health {
-  height: 18px;
-  background: #333;
-  border: 2px solid white;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.fill {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, #00ff88, #baff00);
-  transition: width .15s;
-}
-
-#health2 {
-  background: linear-gradient(90deg, #ffcc00, #ff3030);
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  background: #101e38;
-  border: 2px solid #28bfff;
-  border-radius: 10px;
-  box-shadow: 0 0 25px #007bff55;
-}
-
-#message {
-  font-size: 23px;
-  font-weight: bold;
-  color: #55dfff;
-  margin: 18px;
-  min-height: 28px;
-}
-
-.controls {
-  line-height: 2;
-  color: #c5d7f5;
-  font-size: 14px;
-}
-
-button {
-  background: #087cf5;
-  color: white;
-  border: 0;
-  padding: 13px 28px;
-  margin: 15px;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #00bfff;
-}
+.panel{background:#0b1425;padding:13px;border-radius:9px;color:#b8cbe2;font-size:13px;line-height:1.8}
+.panel strong{color:#fff}
+#message{color:#ffe28a;font-size:20px;font-weight:bold;min-height:28px;margin:10px}
+@media(max-width:550px){.controls{grid-template-columns:1fr}.game{padding:6px}}
 </style>
 </head>
-
 <body>
 
-<nav>⚔ SHADOW WARRIOR ⚔</nav>
-
-<h1>1 VS 1 BATTLE ARENA</h1>
-<p>Fight your opponent. Become the champion!</p>
+<h1>SHADOW WARRIORS</h1>
+<div class="subtitle">DAGGER vs LONGSWORD — 1v1 BATTLE</div>
 
 <div class="game">
-
-  <div class="hud">
-    <div class="player">
-      PLAYER 1
-      <div class="health"><div class="fill" id="health1"></div></div>
-    </div>
-
-    <div class="player">
-      PLAYER 2
-      <div class="health"><div class="fill" id="health2"></div></div>
-    </div>
+ <div class="hud">
+  <div class="player">
+   <div class="name">🔵 PLAYER 1 — DAGGER</div>
+   <div class="bar"><div class="health" id="hp1"></div></div>
   </div>
-
-  <canvas id="arena" width="1000" height="480"></canvas>
-
-  <div id="message">⚔ THE BATTLE BEGINS!</div>
-
-  <button onclick="restart()">RESTART BATTLE</button>
-
-  <div class="controls">
-    <b>PLAYER 1:</b> A / D Move | W Jump | F Attack | G Block
-    <br>
-    <b>PLAYER 2:</b> ← / → Move | ↑ Jump | L Attack | K Block
-    <br>
-    <b>Press R to restart</b>
+  <div class="player">
+   <div class="name">🔴 PLAYER 2 — LONGSWORD</div>
+   <div class="bar"><div class="health" id="hp2"></div></div>
   </div>
+ </div>
 
+ <canvas id="game" width="960" height="480"></canvas>
+ <div id="message">FIGHT!</div>
+ <button onclick="resetGame()">RESTART BATTLE</button>
+
+ <div class="controls">
+  <div class="panel">
+   <strong style="color:#55caff">PLAYER 1 — DAGGER</strong><br>
+   A / D: Move<br>
+   W: Jump<br>
+   F: Quick dagger attack<br>
+   G: Block<br>
+   S: Dash
+  </div>
+  <div class="panel">
+   <strong style="color:#ff7777">PLAYER 2 — LONGSWORD</strong><br>
+   ← / →: Move<br>
+   ↑: Jump<br>
+   L: Heavy sword attack<br>
+   K: Block<br>
+   ↓: Dash
+  </div>
+ </div>
+ <div class="info">Tip: Time your attacks carefully. Block heavy attacks and dash away from danger!</div>
 </div>
 
 <script>
-const canvas = document.getElementById("arena");
-const ctx = canvas.getContext("2d");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=canvas.width,H=canvas.height;
+const ground=390;
+const keys={};
 
-const keys = {};
-
-let gameOver = false;
-let messageTimer = 0;
-
-function fighter(x, facing, color, accent) {
-  return {
-    x, y: 390, vx: 0, vy: 0,
-    facing, color, accent,
-    health: 100,
-    attacking: 0,
-    cooldown: 0,
-    blocking: false,
-    hitDone: false
-  };
-}
-
-let p1, p2;
-
-function restart() {
-  p1 = fighter(270, 1, "#152b4b", "#20dfff");
-  p2 = fighter(730, -1, "#651d2a", "#ffae36");
-  gameOver = false;
-  messageTimer = 0;
-  document.getElementById("message").textContent =
-    "⚔ THE BATTLE BEGINS!";
-  updateHealth();
-}
-
-function updateHealth() {
-  document.getElementById("health1").style.width =
-    p1.health + "%";
-  document.getElementById("health2").style.width =
-    p2.health + "%";
-}
-
-function attack(p) {
-  if (p.cooldown <= 0 && !p.blocking && !gameOver) {
-    p.attacking = 22;
-    p.cooldown = 38;
-    p.hitDone = false;
-  }
-}
-
-function jump(p) {
-  if (p.y >= 389 && !gameOver) {
-    p.vy = -12;
-  }
-}
-
-function controls() {
-  if (gameOver) return;
-
-  p1.vx = 0;
-  p2.vx = 0;
-
-  p1.blocking = !!keys["g"];
-  p2.blocking = !!keys["k"];
-
-  if (keys["a"]) p1.vx = -4;
-  if (keys["d"]) p1.vx = 4;
-
-  if (keys["arrowleft"]) p2.vx = -4;
-  if (keys["arrowright"]) p2.vx = 4;
-}
-
-window.addEventListener("keydown", e => {
-  const key = e.key.toLowerCase();
-
-  if (["arrowleft","arrowright","arrowup"," "].includes(key))
-    e.preventDefault();
-
-  keys[key] = true;
-
-  if (key === "w") jump(p1);
-  if (key === "arrowup") jump(p2);
-
-  if (key === "f") attack(p1);
-  if (key === "l") attack(p2);
-
-  if (key === "r") restart();
+window.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;
+ if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+ if(k==="r")resetGame();
 });
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-window.addEventListener("keyup", e => {
-  keys[e.key.toLowerCase()] = false;
-});
+let p1,p2,particles=[],shake=0,gameOver=false,frame=0;
 
-function updateFighter(p, enemy) {
-  p.x += p.vx;
+function fighter(x,color,weapon){
+ return {
+  x,y:ground,vx:0,vy:0,health:100,color,weapon,
+  facing:1,attack:0,attackType:"",attackCooldown:0,
+  block:false,dash:0,hitFlash:0,walk:0,
+  onGround:true,hasHit:false
+ };
+}
+function resetGame(){
+ p1=fighter(250,"#38c8ff","dagger");
+ p2=fighter(710,"#ff555d","sword");
+ p1.facing=1;p2.facing=-1;
+ particles=[];shake=0;gameOver=false;
+ document.getElementById("message").textContent="FIGHT!";
+ updateBars();
+}
+function updateBars(){
+ document.getElementById("hp1").style.width=Math.max(0,p1.health)+"%";
+ document.getElementById("hp2").style.width=Math.max(0,p2.health)+"%";
+}
 
-  p.vy += 0.55;
-  p.y += p.vy;
+function particle(x,y,color,count=10){
+ for(let i=0;i<count;i++){
+  particles.push({
+   x,y,vx:(Math.random()-.5)*9,
+   vy:(Math.random()-.7)*9,
+   life:20+Math.random()*15,color,
+   size:2+Math.random()*4
+  });
+ }
+}
 
-  if (p.y > 390) {
-    p.y = 390;
-    p.vy = 0;
+function startAttack(p,type){
+ if(p.attackCooldown>0||p.attack>0||gameOver)return;
+ p.attack=type==="dagger"?16:39;
+ p.attackType=type;
+ p.attackCooldown=type==="dagger"?22:58;
+ p.hasHit=false;
+}
+
+function updateFighter(p,enemy,left,right,jump,attack,block,dash){
+ if(gameOver)return;
+
+ p.attackCooldown=Math.max(0,p.attackCooldown-1);
+ p.hitFlash=Math.max(0,p.hitFlash-1);
+ p.attack=Math.max(0,p.attack-1);
+ p.dash=Math.max(0,p.dash-1);
+
+ p.facing=enemy.x>p.x?1:-1;
+ p.block=keys[block]&&p.onGround&&p.attack===0;
+
+ let move=(keys[right]?1:0)-(keys[left]?1:0);
+ if(p.dash===0){
+  if(!p.block&&p.attack===0){
+   p.vx=move*3.8;
+  }else{
+   p.vx*=.75;
   }
+ }else{
+  p.vx=p.facing*10;
+ }
 
-  p.x = Math.max(65, Math.min(935, p.x));
+ if(keys[jump]&&p.onGround){
+  p.vy=-12.5;p.onGround=false;
+ }
 
-  p.facing = enemy.x > p.x ? 1 : -1;
+ if(keys[dash]&&p.dash===0&&p.attack===0){
+  p.dash=10;p.vx=move!==0?move*10:p.facing*10;
+  particle(p.x,p.y-35,p.color,5);
+ }
 
-  if (p.cooldown > 0) p.cooldown--;
-  if (p.attacking > 0) p.attacking--;
+ if(keys[attack])startAttack(p,p.weapon);
 
-  // Sword collision
-  if (
-    p.attacking <= 15 &&
-    p.attacking > 8 &&
-    !p.hitDone &&
-    Math.abs(p.x - enemy.x) < 105 &&
-    Math.abs(p.y - enemy.y) < 65
-  ) {
-    p.hitDone = true;
+ p.vy+=.55;
+ p.x+=p.vx;
+ p.y+=p.vy;
 
-    enemy.health -= enemy.blocking ? 4 : 16;
-    enemy.health = Math.max(0, enemy.health);
+ if(p.y>=ground){
+  p.y=ground;p.vy=0;p.onGround=true;
+ }
+ p.x=Math.max(40,Math.min(W-40,p.x));
 
-    updateHealth();
+ if(Math.abs(p.vx)>0.5)p.walk+=.18;
+ else p.walk*=.8;
 
-    if (enemy.blocking) {
-      document.getElementById("message").textContent =
-        "🛡 BLOCKED!";
-    } else {
-      document.getElementById("message").textContent =
-        "⚡ DIRECT HIT!";
+ // Attack collision
+ if(p.attack>0&&!p.hasHit){
+  let progress=p.weapon==="dagger"
+   ?(16-p.attack)/16
+   :(39-p.attack)/39;
+
+  if(progress>.35&&progress<.85){
+   let reach=p.weapon==="dagger"?65:115;
+   let distance=Math.abs(enemy.x-p.x);
+   let inFront=(enemy.x-p.x)*p.facing>0;
+
+   if(distance<reach&&inFront){
+    p.hasHit=true;
+    let blocked=enemy.block;
+    let damage=p.weapon==="dagger"?7:18;
+    if(blocked)damage=p.weapon==="dagger"?2:5;
+
+    enemy.health=Math.max(0,enemy.health-damage);
+    enemy.hitFlash=10;
+    enemy.vx=p.facing*(blocked?2:5);
+    if(!blocked)enemy.vy=-3;
+    particle(enemy.x,enemy.y-55,blocked?"#ffe18a":"#ffffff",blocked?5:16);
+    shake=blocked?2:7;
+    updateBars();
+
+    if(enemy.health<=0){
+     gameOver=true;
+     document.getElementById("message").textContent=
+      (enemy===p1?"PLAYER 2 WINS!":"PLAYER 1 WINS!");
     }
+   }
   }
+ }
 }
 
-function polygon(points, color, stroke) {
-  ctx.beginPath();
-  ctx.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++)
-    ctx.lineTo(points[i][0], points[i][1]);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+function line(x1,y1,x2,y2,color,width=5){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.lineCap="round";ctx.beginPath();
+ ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
 }
 
-function drawWarrior(p) {
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.scale(p.facing, 1);
+function drawFighter(p){
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.scale(p.facing,1);
 
-  const swing = p.attacking > 0
-    ? (22 - p.attacking) / 22 : 0;
+ let c=p.hitFlash>0?"white":p.color;
+ let moving=Math.abs(p.vx)>.5&&p.onGround;
+ let walk=moving?Math.sin(p.walk)*.65:0;
+ let jumping=!p.onGround;
+ let attackProgress=p.attack>0?
+  (p.weapon==="dagger"?(16-p.attack)/16:(39-p.attack)/39):0;
 
-  // Shadow
-  ctx.fillStyle = "#0008";
-  ctx.beginPath();
-  ctx.ellipse(0, 3, 43, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
+ // Ground shadow
+ ctx.save();ctx.scale(1,.25);
+ ctx.fillStyle="#0009";ctx.beginPath();
+ ctx.ellipse(0,0,28,12,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
 
-  // Legs
-  polygon([[-23,-62],[-3,-60],[-8,-8],[-31,-5]], 
-    p.color, p.accent);
-  polygon([[3,-60],[24,-62],[31,-5],[9,-5]],
-    p.color, p.accent);
+ // Body lean
+ let lean=p.attack>0?Math.sin(attackProgress*Math.PI)*.17:0;
+ ctx.rotate(lean);
 
-  // Boots
-  polygon([[-34,-10],[-7,-10],[-6,0],[-40,0]],
-    "#101521", p.accent);
-  polygon([[8,-10],[33,-10],[40,0],[9,0]],
-    "#101521", p.accent);
+ // Legs with walking animation
+ let legSwing=jumping?.3:walk;
+ let leg1=[-7,0],leg2=[7,0];
+ line(-5,-38,-10+legSwing*16,-18,c,6);
+ line(-10+legSwing*16,-18,-13+legSwing*20,0,c,6);
+ line(5,-38,10-legSwing*16,-18,c,6);
+ line(10-legSwing*16,-18,13-legSwing*20,0,c,6);
 
-  // Body armor
-  polygon([
-    [-30,-145],[30,-145],[36,-75],
-    [24,-55],[-24,-55],[-36,-75]
-  ], p.color, p.accent);
+ // Feet
+ line(-13+legSwing*20,0,-20+legSwing*20,0,c,5);
+ line(13-legSwing*20,0,20-legSwing*20,0,c,5);
 
-  // Chest armor
-  polygon([
-    [-19,-132],[19,-132],[23,-93],
-    [0,-80],[-23,-93]
-  ], "#263d59", p.accent);
+ // Torso
+ line(0,-42,0,-91,c,7);
 
-  // Belt
-  ctx.fillStyle = "#d5a443";
-  ctx.fillRect(-27,-79,54,7);
+ // Shoulder and head
+ ctx.fillStyle=c;ctx.beginPath();
+ ctx.arc(0,-105,12,0,Math.PI*2);ctx.fill();
 
-  // Head and helmet
-  ctx.fillStyle = "#d0a77c";
-  ctx.beginPath();
-  ctx.arc(0,-165,21,0,Math.PI*2);
-  ctx.fill();
+ // Eyes
+ ctx.fillStyle="#07101c";
+ ctx.beginPath();ctx.arc(5,-107,2,0,Math.PI*2);ctx.fill();
 
-  ctx.fillStyle = p.color;
-  ctx.beginPath();
-  ctx.arc(0,-169,23,Math.PI,Math.PI*2);
-  ctx.lineTo(23,-159);
-  ctx.lineTo(-23,-159);
-  ctx.closePath();
-  ctx.fill();
+ // Back arm
+ line(0,-82,-17,-65,c,5);
+ line(-17,-65,-20,-50,c,5);
 
-  polygon([[-22,-163],[22,-163],[16,-149],[-16,-149]],
-    "#283d59", p.accent);
+ // Weapon arm
+ let shoulder={x:0,y:-83};
+ let hand={x:20,y:-67};
 
-  // Eye slit
-  ctx.fillStyle = p.accent;
-  ctx.fillRect(5,-165,13,4);
-
-  // Shoulder armor
-  polygon([[-36,-139],[-52,-128],[-40,-109],[-22,-124]],
-    "#344b6b", p.accent);
-
-  polygon([[36,-139],[52,-128],[40,-109],[22,-124]],
-    "#344b6b", p.accent);
-
-  // Back arm
-  polygon([[25,-133],[42,-126],[50,-92],[33,-86]],
-    p.color, p.accent);
-
-  // Sword arm
-  ctx.save();
-
-  let angle = p.blocking ? -1.1 :
-    p.attacking > 0 ? -1.4 + swing * 2.5 : -0.5;
-
-  ctx.translate(27,-126);
-  ctx.rotate(angle);
-
-  polygon([[-7,-7],[9,-7],[12,27],[-8,27]],
-    "#a9b7c8", p.accent);
-
-  // Sword handle
-  ctx.fillStyle = "#c49b46";
-  ctx.fillRect(-5,20,10,20);
-
-  // Guard
-  ctx.fillStyle = "#e3b83c";
-  ctx.fillRect(-16,18,32,5);
-
-  // Blade
-  const blade = ctx.createLinearGradient(0,-115,0,15);
-  blade.addColorStop(0,"#ffffff");
-  blade.addColorStop(.5,p.accent);
-  blade.addColorStop(1,"#9daec9");
-
-  ctx.shadowBlur = 14;
-  ctx.shadowColor = p.accent;
-
-  polygon([
-    [-5,17],[5,17],[4,-90],[0,-115],[-4,-90]
-  ], blade, "#ffffff");
-
-  ctx.restore();
-
-  // Shield when blocking
-  if (p.blocking) {
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = p.accent;
-    polygon([[35,-155],[65,-145],[60,-100],
-      [35,-85],[15,-110]], "#526a88", p.accent);
-    ctx.shadowBlur = 0;
+ if(p.block){
+  hand={x:24,y:-93};
+ }else if(p.attack>0){
+  if(p.weapon==="dagger"){
+   hand.x=12+Math.sin(attackProgress*Math.PI)*35;
+   hand.y=-72-Math.sin(attackProgress*Math.PI)*15;
+  }else{
+   hand.x=18+Math.sin(attackProgress*Math.PI)*20;
+   hand.y=-64-Math.sin(attackProgress*Math.PI)*24;
   }
+ }else{
+  hand.x=17+walk*5;
+  hand.y=-64+walk*5;
+ }
 
-  ctx.restore();
+ line(shoulder.x,shoulder.y,hand.x,hand.y,c,6);
+
+ // Weapon
+ if(p.weapon==="dagger"){
+  line(hand.x,hand.y,hand.x+8,hand.y+3,"#b9c5d8",5);
+  line(hand.x+8,hand.y+3,hand.x+30,hand.y-2,"#e9f5ff",3);
+ }else{
+  // Longsword handle and large blade
+  line(hand.x,hand.y,hand.x+9,hand.y+4,"#8d613b",6);
+  line(hand.x+6,hand.y-2,hand.x+14,hand.y+8,"#d6b56a",3);
+  let angle=p.attack>0
+   ?-1.25+attackProgress*2.1
+   :-0.85;
+  let length=95;
+  let ex=hand.x+Math.cos(angle)*length;
+  let ey=hand.y+Math.sin(angle)*length;
+  line(hand.x+10,hand.y,ex,ey,"#dce9f8",5);
+  line(hand.x+10,hand.y,ex,ey,"#ffffff",2);
+  line(ex,ey,ex-5,ey+8,"#9cb2ca",2);
+ }
+
+ // Block shield effect
+ if(p.block){
+  ctx.strokeStyle="#8ceaff";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(15,-80,35,-1.2,1.2);ctx.stroke();
+ }
+
+ ctx.restore();
+
+ // Dash trail
+ if(p.dash>0){
+  ctx.globalAlpha=.25;
+  ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.ellipse(p.x-p.facing*20,p.y-55,22,40,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+ }
 }
 
-function drawArena() {
-  const bg = ctx.createLinearGradient(0,0,0,480);
-  bg.addColorStop(0,"#102c52");
-  bg.addColorStop(1,"#080d1c");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0,0,1000,480);
+function drawArena(){
+ let sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#101b32");
+ sky.addColorStop(1,"#263b57");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 
-  // Moon
-  ctx.shadowBlur = 40;
-  ctx.shadowColor = "#48cfff";
-  ctx.fillStyle = "#b5eaff";
-  ctx.beginPath();
-  ctx.arc(500,80,32,0,Math.PI*2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+ // Moon
+ ctx.fillStyle="#d5eaff";ctx.globalAlpha=.7;
+ ctx.beginPath();ctx.arc(480,90,42,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
 
-  // Distant castle
-  ctx.fillStyle = "#101b31";
-  for (let x=0; x<1000; x+=150) {
-    ctx.fillRect(x,245,95,150);
-    ctx.fillRect(x+15,215,22,35);
-    ctx.fillRect(x+55,225,22,25);
+ // Background buildings
+ for(let i=0;i<12;i++){
+  let x=i*90-10;
+  let h=65+(i*37%85);
+  ctx.fillStyle="#172943";
+  ctx.fillRect(x,ground-h-25,65,h);
+  for(let j=0;j<3;j++){
+   ctx.fillStyle="#526b8a";
+   ctx.fillRect(x+12+j*16,ground-h-10,5,9);
   }
+ }
 
-  // Floor
-  ctx.fillStyle = "#111d2b";
-  ctx.fillRect(0,400,1000,80);
+ // Ground
+ ctx.fillStyle="#18283d";
+ ctx.fillRect(0,ground,W,H-ground);
+ ctx.strokeStyle="#526c89";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
 
-  ctx.strokeStyle = "#27caff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0,400);
-  ctx.lineTo(1000,400);
-  ctx.stroke();
+ for(let i=0;i<W;i+=40){
+  ctx.strokeStyle="#263c56";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(i,ground+12);ctx.lineTo(i+25,ground+12);ctx.stroke();
+ }
 
-  for(let x=0;x<1000;x+=50) {
-    ctx.strokeStyle="#ffffff12";
-    ctx.beginPath();
-    ctx.moveTo(x,400);
-    ctx.lineTo(x-30,480);
-    ctx.stroke();
-  }
-
-  // Arena center light
-  const glow = ctx.createRadialGradient(500,390,5,500,390,280);
-  glow.addColorStop(0,"#087fff33");
-  glow.addColorStop(1,"#00000000");
-  ctx.fillStyle=glow;
-  ctx.fillRect(0,200,1000,280);
+ // Center line
+ ctx.strokeStyle="#52718f";ctx.globalAlpha=.3;
+ ctx.beginPath();ctx.moveTo(480,ground);ctx.lineTo(480,ground+90);ctx.stroke();
+ ctx.globalAlpha=1;
 }
 
-function draw() {
-  drawArena();
-  drawWarrior(p1);
-  drawWarrior(p2);
+function updateParticles(){
+ for(let i=particles.length-1;i>=0;i--){
+  let p=particles[i];
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.life--;
+  ctx.globalAlpha=Math.max(0,p.life/30);
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,p.size,p.size);
+  ctx.globalAlpha=1;
+  if(p.life<=0)particles.splice(i,1);
+ }
 }
 
-function loop() {
-  controls();
+function loop(){
+ frame++;
+ ctx.save();
+ if(shake>0){
+  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  shake*=.8;
+ }
+ drawArena();
 
-  if (!gameOver) {
-    updateFighter(p1,p2);
-    updateFighter(p2,p1);
+ if(!gameOver){
+  updateFighter(p1,p2,"a","d","w","f","g","s");
+  updateFighter(p2,p1,"arrowleft","arrowright","arrowup","l","k","arrowdown");
+ }
 
-    if (p1.health <= 0 || p2.health <= 0) {
-      gameOver = true;
+ drawFighter(p1);
+ drawFighter(p2);
+ updateParticles();
 
-      document.getElementById("message").textContent =
-        p1.health <= 0
-          ? "🏆 PLAYER 2 WINS!"
-          : "🏆 PLAYER 1 WINS!";
-    }
-  }
-
-  draw();
-  requestAnimationFrame(loop);
+ ctx.restore();
+ requestAnimationFrame(loop);
 }
-
-restart();
+resetGame();
 loop();
 </script>
-
 </body>
 </html>
